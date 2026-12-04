@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Consumo API Géneros - MamboStore{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-cloud-download text-primary"></i> Géneros desde API REST (GET)</h2>
+            <p class="text-muted mb-0">Endpoint: <code>GET /api/generos/</code></p>
+        </div>
+        <button id="btnCargarGeneros" type="button" class="btn btn-primary">
+            <i class="bi bi-arrow-clockwise"></i> Cargar Géneros
+        </button>
+    </div>
+
+    <!-- Mensajes de estado / error -->
+    <div id="estadoApi" class="alert alert-info d-none" role="alert"></div>
+
+    <!-- Contenedor de resultados -->
+    <div id="contenedorGeneros" class="row row-cols-1 row-cols-md-3 g-3"></div>
+</div>
+
+<script>
+const API_GENEROS_URL = '/api/generos/';
+const btnCargar = document.getElementById('btnCargarGeneros');
+const estadoDiv = document.getElementById('estadoApi');
+const contenedor = document.getElementById('contenedorGeneros');
+
+function mostrarEstado(mensaje, tipo = 'info') {
+    estadoDiv.className = `alert alert-${tipo}`;
+    estadoDiv.textContent = mensaje;
+    estadoDiv.classList.remove('d-none');
+}
+
+function ocultarEstado() {
+    estadoDiv.classList.add('d-none');
+}
+
+async function obtenerGeneros() {
+    ocultarEstado();
+    btnCargar.disabled = true;
+    contenedor.innerHTML = '';
+
+    try {
+        const response = await fetch(API_GENEROS_URL, {
+            method: 'GET',
+            headers: {
+                'Accept': 'application/json',
+            },
+        });
+
+        if (!response.ok) {
+            const detalleError = await response.text();
+            throw new Error(`HTTP ${response.status} - ${detalleError || response.statusText}`);
+        }
+
+        const data = await response.json();
+        const generos = Array.isArray(data) ? data : (data.results || []);
+
+        if (generos.length === 0) {
+            mostrarEstado('No hay géneros registrados en la API.', 'warning');
+            return;
+        }
+
+        generos.forEach((genero) => {
+            const col = document.createElement('div');
+            col.className = 'col';
+            col.innerHTML = `
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-body">
+                        <span class="badge bg-secondary mb-2">ID: ${genero.id}</span>
+                        <h5 class="card-title fw-bold mb-1">${genero.nombre}</h5>
+                        ${genero.slug ? `<p class="text-muted small mb-0">Slug: <code>${genero.slug}</code></p>` : ''}
+                    </div>
+                </div>
+            `;
+            contenedor.appendChild(col);
+        });
+
+        mostrarEstado(`Se cargaron ${generos.length} género(s) correctamente desde ${API_GENEROS_URL}.`, 'success');
+    } catch (error) {
+        mostrarEstado(`Error al consultar la API: ${error.message}`, 'danger');
+    } finally {
+        btnCargar.disabled = false;
+    }
+}
+
+btnCargar.addEventListener('click', obtenerGeneros);
+document.addEventListener('DOMContentLoaded', obtenerGeneros);
+</script>
+{% endblock %}

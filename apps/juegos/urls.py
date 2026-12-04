@@ -10,4 +10,5 @@ urlpatterns = [
     path('juego/detalle/<slug:slug>/', views.detalle_juego_view, name='detalle_juego_slug'),
     path('juego/detalle/id/<int:pk>/', views.detalle_juego_view, name='detalle_juego'),
     path('genero/nuevo/', views.crear_genero_view, name='crear_genero'),
+    path('frontend/generos/', views.api_generos_frontend_view, name='frontend_generos'),
 ]

@@ -6,6 +6,8 @@ from django.db.models import Q
 from .models import Videojuego, Genero
 from .forms import VideojuegoForm, GeneroForm
 
+
+
 ORDENES_PERMITIDOS = {
     'recientes': '-id',
     'titulo_asc': 'titulo',
@@ -131,3 +133,7 @@ def crear_genero_view(request):
     else:
         form = GeneroForm()
     return render(request, 'juegos/form_genero.html', {'form': form})
+
+
+def api_generos_frontend_view(request):
+    return render(request, 'juegos/api_generos.html')

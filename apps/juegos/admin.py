@@ -1,9 +1,9 @@
 from django.contrib import admin
 from .models import Genero, Videojuego
 
-admin.site.site_header = 'MamboStore - Panel de Control'
-admin.site.site_title = 'MamboStore Admin'
-admin.site.index_title = 'Gestión Operativa de Recursos y Servicios'
+admin.site.site_header = "Administración de MamboStore"
+admin.site.site_title = "Panel Admin - MamboStore"
+admin.site.index_title = "Bienvenido al panel de administración de MamboStore"
 
 
 

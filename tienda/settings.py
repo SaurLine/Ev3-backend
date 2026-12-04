@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     'apps.usuarios',
     'apps.pedidos',
     'apps.juegos',
+    'rest_framework',
 ]
 
 MIDDLEWARE = [
@@ -119,10 +120,26 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
+
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ),
+    'DEFAULT_PERMISSION_CLASSES': (
+        'rest_framework.permissions.AllowAny',
+    ),
+}
+
+
+
+
+
+
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
-LANGUAGE_CODE = 'es-cl'
+LANGUAGE_CODE = 'es-ES'
 
 TIME_ZONE = 'America/Santiago'
 

@@ -16,18 +16,17 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from rest_framework_simplejwt.views import (TokenObtainPairView,TokenRefreshView,)
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    
-    
     path('', include('apps.inicio.urls')),
-    
-    
     path('', include('apps.usuarios.urls')),
-
     path('', include('apps.juegos.urls')),
-
-    path('', include('apps.pedidos.urls'))
+    path('', include('apps.pedidos.urls')),
+    path('api/', include('apps.juegos.api_urls')),
+    path('api/', include('apps.pedidos.api_urls')),
+    path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
+    path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     
 ]
