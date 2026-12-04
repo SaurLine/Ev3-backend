@@ -9,30 +9,73 @@
             <h2 class="fw-bold text-dark"><i class="bi bi-grid-3x3-gap-fill text-primary"></i> Catálogo Completo</h2>
             <p class="text-muted">Explora todos los videojuegos disponibles en la tienda.</p>
         </div>
-        
-        {% if user.is_staff or user.perfilusuario.rol == 'Admin' %}
-        <div class="col-auto">
-            <a href="{% url 'crear_juego' %}" class="btn btn-primary shadow-sm">
-                <i class="bi bi-plus-circle"></i> Nuevo Juego
+
+        {% if user.is_authenticated and user.is_staff %}
+        <div class="d-flex align-items-center gap-2 w-auto flex-shrink-0" role="group" aria-label="Acciones de administración">
+            <a href="{% url 'crear_juego' %}" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1">
+                <i class="bi bi-plus-circle"></i>
+                <span>Nuevo Juego</span>
+            </a>
+            <a href="{% url 'crear_genero' %}" class="btn btn-sm btn-primary d-inline-flex align-items-center gap-1">
+                <i class="bi bi-plus-circle"></i>
+                <span>Nuevo Género</span>
             </a>
         </div>
         {% endif %}
     </div>
 
 
-    <div class="mb-4 pb-2 border-bottom d-flex flex-wrap gap-2 align-items-center">
-    <span class="fw-semibold text-secondary me-2"><i class="bi bi-filter"></i> Filtrar por:</span>
-    
-    <a href="{% url 'catalogo' %}" class="btn {% if not genero_seleccionado %}btn-dark{% else %}btn-outline-secondary{% endif %} btn-sm rounded-pill px-3">
-        Todos
-    </a>
-    
-    {% for gen in generos %}
-        <a href="{% url 'catalogo' %}?genero={{ gen.id }}" class="btn {% if genero_seleccionado == gen.id %}btn-dark{% else %}btn-outline-secondary{% endif %} btn-sm rounded-pill px-3">
-            {{ gen.nombre }}
+    <div class="mb-3 pb-2 border-bottom d-flex flex-wrap gap-2 align-items-center">
+        <span class="fw-semibold text-secondary me-2"><i class="bi bi-filter"></i> Filtrar por:</span>
+
+        <a href="{% url 'catalogo' %}{% if query or orden_actual %}?{% if query %}q={{ query|urlencode }}{% endif %}{% if query and orden_actual %}&{% endif %}{% if orden_actual %}orden={{ orden_actual }}{% endif %}{% endif %}"
+           class="btn {% if not genero_seleccionado %}btn-dark{% else %}btn-outline-secondary{% endif %} btn-sm rounded-pill px-3">
+            Todos
         </a>
-    {% endfor %}
-</div>
+
+        {% for gen in generos %}
+            <a href="{% url 'catalogo' %}?genero={{ gen.id }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if orden_actual %}&orden={{ orden_actual }}{% endif %}"
+               class="btn {% if genero_seleccionado == gen.id %}btn-dark{% else %}btn-outline-secondary{% endif %} btn-sm rounded-pill px-3">
+                {{ gen.nombre }}
+            </a>
+        {% endfor %}
+    </div>
+
+    
+    <form method="get" action="{% url 'catalogo' %}" class="row g-2 mb-4">
+        {% if genero_seleccionado %}
+            <input type="hidden" name="genero" value="{{ genero_seleccionado }}">
+        {% endif %}
+
+        <div class="col-md-6">
+            <input
+                type="text"
+                name="q"
+                value="{{ query }}"
+                class="form-control"
+                placeholder="Buscar por título, descripción, plataforma o género..."
+            >
+        </div>
+
+        <div class="col-md-3">
+            <select name="orden" class="form-select">
+                <option value="recientes" {% if orden_actual == 'recientes' %}selected{% endif %}>Más recientes</option>
+                <option value="titulo_asc" {% if orden_actual == 'titulo_asc' %}selected{% endif %}>Título (A-Z)</option>
+                <option value="titulo_desc" {% if orden_actual == 'titulo_desc' %}selected{% endif %}>Título (Z-A)</option>
+                <option value="precio_asc" {% if orden_actual == 'precio_asc' %}selected{% endif %}>Menor precio</option>
+                <option value="precio_desc" {% if orden_actual == 'precio_desc' %}selected{% endif %}>Mayor precio</option>
+            </select>
+        </div>
+
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="bi bi-search"></i> Buscar
+            </button>
+            {% if query or genero_seleccionado or orden_actual != 'recientes' %}
+                <a href="{% url 'catalogo' %}" class="btn btn-outline-secondary">Limpiar</a>
+            {% endif %}
+        </div>
+    </form>
 
 
     <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4">
@@ -46,7 +89,7 @@
                             <span>Sin Imagen</span>
                         </div>
                     {% endif %}
-                    
+
                     <div class="card-body d-flex flex-column">
                         <div class="mb-2 d-flex justify-content-between align-items-center">
                             <div>
@@ -55,17 +98,17 @@
                                 {% endif %}
                                 <span class="badge bg-info text-dark">{{ juego.get_plataforma_display }}</span>
                             </div>
-                            
+
                             {% if juego.stock > 0 and juego.activo %}
                                 <span class="badge bg-success">Stock: {{ juego.stock }}</span>
                             {% else %}
                                 <span class="badge bg-danger">Sin Stock</span>
                             {% endif %}
                         </div>
-                        
+
                         <h5 class="card-title fw-bold text-truncate">{{ juego.titulo }}</h5>
                         <p class="card-text text-muted small flex-grow-1">{{ juego.descripcion|truncatechars:70 }}</p>
-                        
+
                         <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
                             <span class="fs-5 text-success fw-bold">${{ juego.precio }}</span>
                             <div>
@@ -74,7 +117,7 @@
                                 {% else %}
                                     <a href="{% url 'detalle_juego' juego.id %}" class="btn btn-outline-primary btn-sm">Detalle</a>
                                 {% endif %}
-                                
+
                                 {% if juego.stock > 0 and juego.activo %}
                                     <a href="{% url 'agregar_al_carrito' juego.id %}" class="btn btn-success btn-sm" title="Agregar al carrito">
                                         <i class="bi bi-cart-plus"></i>
@@ -99,10 +142,41 @@
         {% empty %}
             <div class="col-12 text-center py-5">
                 <div class="alert alert-warning" role="alert">
-                    No hay videojuegos disponibles para este género en este momento.
+                    No hay videojuegos disponibles con esos criterios en este momento.
                 </div>
             </div>
         {% endfor %}
     </div>
+
+
+    {% if page_obj.has_other_pages %}
+    <nav aria-label="Paginación del catálogo" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?{% if querystring_sin_page %}{{ querystring_sin_page }}&{% endif %}page={{ page_obj.previous_page_number }}">
+                        Anterior
+                    </a>
+                </li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                    <a class="page-link" href="?{% if querystring_sin_page %}{{ querystring_sin_page }}&{% endif %}page={{ num }}">
+                        {{ num }}
+                    </a>
+                </li>
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?{% if querystring_sin_page %}{{ querystring_sin_page }}&{% endif %}page={{ page_obj.next_page_number }}">
+                        Siguiente
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
 </div>
 {% endblock %}

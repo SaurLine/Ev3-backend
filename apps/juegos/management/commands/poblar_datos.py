@@ -27,7 +27,7 @@ class Command(BaseCommand):
         PerfilUsuario.objects.get_or_create(
             user=admin_user,
             defaults={
-                'rut': '12345678-9', 
+                'rut': '12345698-9', 
                 'telefono': '+56911111111', 
                 'rol_institucional': PerfilUsuario.RolInstitucional.ADMINISTRADOR
             }

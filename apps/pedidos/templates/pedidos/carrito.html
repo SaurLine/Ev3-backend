@@ -33,7 +33,7 @@
                             <td>{{ item.cantidad }}</td>
                             <td class="fw-bold text-success">${{ item.subtotal }}</td>
                             <td class="text-center">
-                                <a href="{% url 'eliminar_item_carrito' item.id %}" class="btn btn-outline-danger btn-sm" title="Quitar del carrito">
+                                <a href="{% url 'eliminar_item_carrito' item.juego.id %}" class="btn btn-outline-danger btn-sm" title="Quitar del carrito">
                                     <i class="bi bi-trash"></i> Eliminar
                                 </a>
                             </td>
@@ -47,10 +47,12 @@
             <a href="{% url 'catalogo' %}" class="btn btn-outline-secondary">
                 <i class="bi bi-arrow-left"></i> Seguir Comprando
             </a>
-            <div class="text-end">
-                <h4 class="fw-bold">Total: <span class="text-success">${{ pedido.total }}</span></h4>
-                <a href="#" class="btn btn-success btn-lg mt-2 shadow-sm">Proceder al Pago</a>
-            </div>
+            <form method="post" action="{% url 'finalizar_compra' %}" class="m-0">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success">
+                <i class="bi bi-receipt"></i> Proceder al pago
+                </button>
+            </form>
         </div>
     {% else %}
         <div class="text-center py-5 bg-light rounded shadow-sm">

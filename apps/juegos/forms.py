@@ -1,5 +1,5 @@
 from django import forms
-from .models import Videojuego
+from .models import Videojuego, Genero
 
 class VideojuegoForm(forms.ModelForm):
     class Meta:
@@ -44,3 +44,14 @@ class VideojuegoForm(forms.ModelForm):
         if stock is not None and stock < 0:
             raise forms.ValidationError("El stock disponible no puede ser negativo.")
         return stock
+
+class GeneroForm(forms.ModelForm):
+    class Meta:
+        model = Genero
+        fields = ['nombre']
+        widgets = {
+            'nombre': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Ej: RPG, Acción, Terror...',
+            }),
+        }

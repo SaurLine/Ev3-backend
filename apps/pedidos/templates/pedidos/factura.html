@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Factura #{{ pedido.id }} - MamboStore{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4 p-md-5">
+            <div class="d-flex justify-content-between align-items-start border-bottom pb-4 mb-4 flex-wrap gap-3">
+                <div>
+                    <span class="badge bg-success mb-2">Pagada</span>
+                    <h2 class="fw-bold mb-1">Factura de Compra #{{ pedido.id }}</h2>
+                    <p class="text-muted mb-0">
+                        Cliente: <strong>{{ pedido.usuario.get_full_name|default:pedido.usuario.username }}</strong>
+                        {% if pedido.usuario.email %}({{ pedido.usuario.email }}){% endif %}
+                    </p>
+                </div>
+                <div class="text-md-end">
+                    <p class="text-muted small mb-1">Fecha de emisión</p>
+                    <p class="fw-semibold mb-0">{{ pedido.creado|date:"d/m/Y H:i" }}</p>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Videojuego</th>
+                            <th class="text-center">Cantidad</th>
+                            <th class="text-end">Precio Unitario</th>
+                            <th class="text-end">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in pedido.items.all %}
+                        <tr>
+                            <td class="fw-semibold">{{ item.juego.titulo }}</td>
+                            <td class="text-center">{{ item.cantidad }}</td>
+                            <td class="text-end">${{ item.juego.precio }}</td>
+                            <td class="text-end fw-semibold">${{ item.subtotal }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="3" class="text-end fs-5">Total</th>
+                            <th class="text-end fs-5 text-success">${{ pedido.total }}</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top flex-wrap gap-2">
+                <a href="{% url 'catalogo' %}" class="btn btn-outline-primary">
+                    <i class="bi bi-arrow-left"></i> Volver al Catálogo
+                </a>
+                <button type="button" onclick="window.print()" class="btn btn-secondary">
+                    <i class="bi bi-printer"></i> Imprimir Factura
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
